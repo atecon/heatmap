@@ -357,12 +357,7 @@ function string write_gnuplot_heatmap (const bundle self)
     # This check must be placed here outside the outfile block
     # Otherwise, the potential error message would be lost
     if self.input_type != "matrix" && $datatype == 3
-        strings Markers
-        catch markers --to-array=Markers
-        if !$error
-            check_string_utils_version()
-            strings Markers = struniq(Markers)
-        endif
+        strings Markers = get_panel_labels()
     endif
 
     outfile --tempfile=buffer_file
@@ -1307,24 +1302,19 @@ function scalar gnuplot_version (void)
 end function
 
 
-function void check_string_utils_version (void)
-    /* Check for required string_utils package version. */
-    pkg query string_utils --quiet
-    bundle result = $result
-
-    errorif(!nelem(result), sprintf("The 'string_utils' package is required but not installed.\nPlease install it using the command:\npkg install string_utils"))
-
-    scalar version = result.version
-    if version < 0.7
-        string msg = sprintf("At least version 0.7 of the string_utils package is required.\n")
-        msg += sprintf("You have version %.1f installed.\n", version)
-        msg += sprintf("Please update the package using the command:\n")
-        msg += sprintf("pkg install string_utils\n")
-
-        errorif(version < 0.7, msg)
-    else
-        include string_utils.gfn
+function strings get_panel_labels (void)
+    /* One label per panel unit in the current sample, taken from the
+       observation markers, or an empty array if there are none.
+       Note: $grpnames cannot be used here, as it fails inside functions. */
+    strings unit_names = array(0)
+    strings M
+    catch markers --to-array=M
+    if !$error
+        # Under a range sample, M still covers the full dataset
+        unit_names = M[seq($t1, $t2, $pd)]
     endif
+
+    return unit_names
 end function
 
 function strings iso8601_to_period_labels (const matrix obsdates)
