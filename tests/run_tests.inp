@@ -377,6 +377,50 @@ heatmap_plot(y, _(title="1st differences",
                   dest="heatmap_plot_panel_markers.png"))
 
 
+#######################
+# Panel unit names used as y-axis labels of heatmap_plot()
+#######################
+function void check_panel_labels (const strings expected)
+    strings unit_names = get_panel_labels()
+    assert(nelem(unit_names) == nelem(expected))
+    if nelem(expected) > 0
+        assert(flatten(unit_names) == flatten(expected))
+    endif
+end function
+
+open grunfeld.gdt --quiet
+
+# observation markers are limited to 15 characters
+strings short_names = defarray("General Motors", "US Steel", "General Electri", \
+                               "Chrysler", "Atlantic Refini", "IBM", "Union Oil", \
+                               "Westinghouse", "Goodyear", "Diamond Match")
+
+# neither markers nor panel-group names
+strings no_names = array(0)
+check_panel_labels(no_names)
+
+# observation markers only
+markers --from-series=firmname
+check_panel_labels(short_names)
+
+# range sample
+smpl 3:1 5:20
+check_panel_labels(short_names[3:5])
+smpl full
+
+# contiguous restriction
+smpl firm > 2 && firm < 6 --restrict
+check_panel_labels(short_names[3:5])
+series y = ldiff(invest)
+heatmap_plot(y, _(dest="heatmap_plot_panel_subsample.png"))
+smpl full
+
+# non-contiguous restriction
+smpl firm == 2 || firm == 5 --restrict
+check_panel_labels(defarray(short_names[2], short_names[5]))
+smpl full
+
+
 ###############
 # pm3d plot
 ###############
