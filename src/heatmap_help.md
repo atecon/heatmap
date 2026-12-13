@@ -63,7 +63,7 @@ Arguments:
 
 Convenience wrapper that converts common Gretl data shapes to a matrix and calls `heatmap()`.
 
-**Note**: When working with a panel and markers are present, the string_utils package is required (at least version 0.7). Otherwise, an error will be raised.
+**Note**: For panel data, the y-axis labels are taken from the observation markers. Names set via `setobs <series> --panel-groups` are (currently) not picked up; run `markers --from-series=<series>` first.
 
 
 ## contour_plot(X, opts[null])
@@ -151,6 +151,7 @@ Some keys have no effect with contour plots: `do_labels`, `printvals`, `native`,
 
 # CHANGELOG (highlights)
 
+* 2.1 -> 2.2: Fix the y-axis labels of panel heatmaps under sub-sampling; the `string_utils` package is no longer required.
 * 2.0 -> 2.1: Print row and column labels of a matrix for heatmap plot if do_labels=TRUE
 * 1.9 -> 2.0: add support for creating 3D-plot via `pm3d_plot()` function; add new wrapper functions `contour_plot()` and `heatmap_plot()`; Raise minimum Gretl version to 2023b.
 * 1.8 -> 1.9: adjustable font sizes, improved palettes
