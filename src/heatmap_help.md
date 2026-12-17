@@ -117,6 +117,12 @@ The functions accept a bundle of options. Common keys are listed here; only keys
 - `do_labels`: boolean — use matrix row/column names for axis tics
 - `printvals`: integer — print matrix values inside tiles (heatmap)
 - `tics_out`: boolean — draw tics outside the plot
+- `xtics`, `ytics`, `ztics`: custom tics for an axis (`ztics` for pm3d plots only). The type of the value decides its meaning:
+    - scalar — step size, e.g. `xtics=5` (`set xtics 5`)
+    - matrix — `{start, step, end}`, e.g. `ytics={0, 10, 30}` (`set ytics 0, 10, 30`); the step must be positive and end must exceed start
+    - string — a gnuplot tics specification, passed on unchanged, e.g. `ztics="(-2, 0, 2)"` for an explicit list of positions; it may also carry gnuplot options such as `offset` or `font`
+
+  `NA` or an empty string keep the automatic tics. Any other type stops with an error. For heatmap and contour plots the axes count cells from 0 to n-1, so the values refer to cell indices. A custom value overrides tics set automatically from `obsaxis`, panel units or matrix names (`do_labels`).
 - `labelfs`, `ticfs`, `titlefs`, `valfs`: scalars — font sizes for labels, tics, title, printed values
 
 ## Date-related options
@@ -151,7 +157,7 @@ Some keys have no effect with contour plots: `do_labels`, `printvals`, `native`,
 
 # CHANGELOG (highlights)
 
-* 2.1 -> 2.2: Fix the y-axis labels of panel heatmaps under sub-sampling; the `string_utils` package is no longer required.
+* 2.1 -> 2.2: Fix the y-axis labels of panel heatmaps under sub-sampling; the `string_utils` package is no longer required; add the options `xtics`, `ytics` and `ztics` to set custom tics.
 * 2.0 -> 2.1: Print row and column labels of a matrix for heatmap plot if do_labels=TRUE
 * 1.9 -> 2.0: add support for creating 3D-plot via `pm3d_plot()` function; add new wrapper functions `contour_plot()` and `heatmap_plot()`; Raise minimum Gretl version to 2023b.
 * 1.8 -> 1.9: adjustable font sizes, improved palettes
