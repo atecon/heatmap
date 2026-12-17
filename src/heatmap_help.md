@@ -105,7 +105,7 @@ The functions accept a bundle of options. Common keys are listed here; only keys
 
 ## Colours and palette
 
-- `native`: boolean — if TRUE use native palette; for pm3d the default is the MATLAB-like "jet" palette unless overridden
+- `native`: boolean — if TRUE use native palette; for pm3d the default is the MATLAB-like "jet" palette unless overridden (default = FALSE)
 - `limits`: matrix — {min, max} for the color scale; NA for automatic
 - `coldest`: string — color for minimum (when native = FALSE)
 - `hottest`: string — color for maximum (when native = FALSE)
@@ -114,25 +114,25 @@ The functions accept a bundle of options. Common keys are listed here; only keys
 ## Labels, tics and fonts
 
 - `title`, `xlabel`, `ylabel`, `zlabel`: strings for axis/title labels
-- `do_labels`: boolean — use matrix row/column names for axis tics
-- `printvals`: integer — print matrix values inside tiles (heatmap)
-- `tics_out`: boolean — draw tics outside the plot
+- `do_labels`: boolean — use matrix row/column names for axis tics (de) (default = FALSE)
+- `printvals`: integer — print matrix values inside tiles (heatmap) (default = FALSE)
+- `tics_out`: boolean — draw tics outside the plot (default = FALSE)
 - `xtics`, `ytics`, `ztics`: custom tics for an axis (`ztics` for pm3d plots only). The type of the value decides its meaning:
     - scalar — step size, e.g. `xtics=5` (`set xtics 5`)
     - matrix — `{start, step, end}`, e.g. `ytics={0, 10, 30}` (`set ytics 0, 10, 30`); the step must be positive and end must exceed start
     - string — a gnuplot tics specification, passed on unchanged, e.g. `ztics="(-2, 0, 2)"` for an explicit list of positions; it may also carry gnuplot options such as `offset` or `font`
 
   `NA` or an empty string keep the automatic tics. Any other type stops with an error. For heatmap and contour plots the axes count cells from 0 to n-1, so the values refer to cell indices. A custom value overrides tics set automatically from `obsaxis`, panel units or matrix names (`do_labels`).
-- `labelfs`, `ticfs`, `titlefs`, `valfs`: scalars — font sizes for labels, tics, title, printed values
+- `labelfs`, `ticfs`, `titlefs`, `valfs`: scalars — font sizes for labels (12pt), tics (12pt), title (14pt), printed values
 
 ## Date-related options
 
 When passing time-series data or obsdate for an axis:
 
 - `date_format`: string (e.g. "%Y-%m")
-- `date_rotate`: scalar — rotation angle for date labels
-- `date_offset_x`, `date_offset_y`: scalar — offset for date labels
-- `max_date_tics`: scalar — max number of date tics to avoid clutter
+- `date_rotate`: scalar — rotation angle for date labels (default = 45)
+- `date_offset_x`, `date_offset_y`: scalar — offset for date labels (defaults: x=-3.5, y=-1.4)
+- `max_date_tics`: scalar — max number of date tics to avoid clutter (default = 6)
 - `obsaxis`: string — which axis to use for obsdate ("x", "y", or "z")
 - `obsdate`: matrix — column vector of ISO8601 integers (YYYYMMDD or YYYYMM)
 
