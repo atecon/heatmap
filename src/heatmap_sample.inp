@@ -66,12 +66,10 @@ if EXAMPLE == 2
                     titlefs=12))
 
     ## Add markers for firms
-    ## NOTE: Running this example will fail if the package "string_utils"
-    ## (>=0.7) isn't installed
-    # markers --from-series=firmname
-    # heatmap_plot(y, _(title="1st differences",
-    #                 titlefs=12,
-    #                 ticfs=8))
+    markers --from-series=firmname
+    heatmap_plot(y, _(title="1st differences",
+                    titlefs=12,
+                    ticfs=8))
 
 
     ###########
@@ -86,6 +84,11 @@ if EXAMPLE == 2
     bundle opts = _(with_contour=TRUE,
                     grid=TRUE,
                     view_x_axis=50, view_y_axis=35)
+    pm3d_plot(M, opts)
+
+    # custom tics: a step size, a start/step/end list and an explicit list
+    bundle opts = _(xtics=5, ytics={0, 10, 30}, ztics="(-2, 0, 2)",
+                    tics_out=TRUE)
     pm3d_plot(M, opts)
 
     # 2D-matrix and vector of observation dates on y-axis
