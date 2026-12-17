@@ -56,20 +56,26 @@ if EXAMPLE == 2
     ## list of series
     list L = diff(dataset)
     heatmap_plot(L, _(title="1st differences",
-                    titlefs=12))
+                      titlefs=12))
 
     # Work with panel data - single series only can be passed
     # Values for each unit are plotted over time
     open grunfeld.gdt --quiet
     series y = ldiff(invest)
     heatmap_plot(y, _(title="1st differences",
-                    titlefs=12))
+                      titlefs=12))
 
     ## Add markers for firms
     markers --from-series=firmname
     heatmap_plot(y, _(title="1st differences",
-                    titlefs=12,
-                    ticfs=8))
+                      titlefs=12,
+                      ticfs=8))
+
+    # Sub-sample along the time-dimension
+    smpl 1945 1954 --time
+    heatmap_plot(y, _(title="1st differences",
+                      titlefs=12,
+                      ticfs=8))
 
 
     ###########
@@ -80,11 +86,14 @@ if EXAMPLE == 2
     matrix M = mnormal(30,15)
     pm3d_plot(M)
 
-    # rotate view
+    # rotate view and control tics along the z-axis
+    # for avoiding overlapping labels
     bundle opts = _(with_contour=TRUE,
                     grid=TRUE,
-                    view_x_axis=50, view_y_axis=35)
+                    view_x_axis=50, view_y_axis=35,
+                    ztics="(-2, 0, 2)")
     pm3d_plot(M, opts)
+
 
     # custom tics: a step size, a start/step/end list and an explicit list
     bundle opts = _(xtics=5, ytics={0, 10, 30}, ztics="(-2, 0, 2)",
