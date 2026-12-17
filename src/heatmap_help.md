@@ -9,7 +9,7 @@ Source code and test script(s) can be found here: https://github.com/atecon/heat
 
 # AVAILABLE FUNCTIONS
 
-## heatmap(X, opts)
+## heatmap(X, opts[null])
 
 Arguments:
 
@@ -18,7 +18,7 @@ Arguments:
 
 Produces a heatmap of matrix X. If `clevels` in opts is set (>0) a contour plot is produced instead.
 
-## heatmap_func(func, res, x0, x1, y0, y1, opts)
+## heatmap_func(func, res, x0, x1, y0, y1, opts[null])
 
 Arguments:
 
