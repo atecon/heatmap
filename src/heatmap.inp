@@ -1086,10 +1086,9 @@ function void heatmap_plot (const numeric Input, bundle opts[null])
             mat = mshape({Input}, num_periods, n_units)
         endif
 
-        # FIXME: This fails for panel if date is sub-sampled!!
-        /* This command won't work with the current periodicity
-        *** error in function heatmap_plot, line 33
-        > matrix self.obsdate = $datatype == 2 ? {$obsdate} : values($obsdate) */
+        # NOTE Panel data needs to be restricted along the time dimension by means
+        # of the `--time' option. Otherwise, it fails here when trying to retrieve
+        # `$obsdate` for the time dimension.
         matrix self.obsdate = $datatype == 2 ? {$obsdate} : values($obsdate)
         mat = transp(mat)  # rows: cross-sectional unit, cols: time period
     endif
