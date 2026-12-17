@@ -496,5 +496,73 @@ bundle opts = _(with_contour=FALSE,
 
 pm3d_plot(L, opts)
 
+#######################
+# Custom tics: xtics, ytics, ztics
+#######################
+function void check_custom_tics (const bundle self, const string expected)
+    string cmds = get_custom_tics(self)
+    # compare with "|" in place of line breaks
+    string nl = sprintf("\n")
+    assert(strsub(cmds, nl, "|") == expected)
+end function
+
+function void check_custom_tics_error (const bundle self)
+    catch string cmds = get_custom_tics(self)
+    assert($error != 0)
+end function
+
+# defaults: automatic tics, nothing printed
+check_custom_tics(default_opts(), "")
+check_custom_tics(_(xtics=NA, ytics="", ztics="  "), "")
+
+# scalar: step size
+check_custom_tics(_(xtics=5), "set xtics 5|")
+check_custom_tics(_(ztics=0.5), "set ztics 0.5|")
+
+# matrix: start, step, end (row or column vector)
+check_custom_tics(_(ytics={0, 10, 30}), "set ytics 0, 10, 30|")
+check_custom_tics(_(ytics={0; 10; 30}), "set ytics 0, 10, 30|")
+
+# string: gnuplot specification passed on
+check_custom_tics(_(ztics="(-2, 0, 2)"), "set ztics (-2, 0, 2)|")
+check_custom_tics(_(ztics="0.5 offset -1,0"), "set ztics 0.5 offset -1,0|")
+
+# all axes together
+check_custom_tics(_(xtics=5, ytics={0, 10, 30}, ztics="(-2, 0, 2)"),
+                  "set xtics 5|set ytics 0, 10, 30|set ztics (-2, 0, 2)|")
+
+# the user options take precedence over the defaults
+check_custom_tics(_(xtics=2) + default_opts(), "set xtics 2|")
+
+# invalid values
+check_custom_tics_error(_(xtics=0))
+check_custom_tics_error(_(xtics=-1))
+check_custom_tics_error(_(ytics={0, 10}))
+check_custom_tics_error(_(ytics={0, 10, 30, 40}))
+check_custom_tics_error(_(ytics={0, 10, NA}))
+check_custom_tics_error(_(ytics={0, 0, 30}))
+check_custom_tics_error(_(ytics={30, 10, 0}))
+check_custom_tics_error(_(ztics={0, 10; 20, 30}))
+check_custom_tics_error(_(xtics=_(a=1)))
+
+# plots
+matrix M = mnormal(30, 15)
+matrix H = mnormal(32, 32)
+bundle opts = _(xtics=5, ytics={0, 10, 30}, ztics="(-2, 0, 2)",
+                tics_out=TRUE,
+                dest="pm3d_plot_custom_tics.png")
+pm3d_plot(M, opts)
+
+opts = _(ztics=1, dest="pm3d_plot_custom_ztics_step.png")
+pm3d_plot(M, opts)
+
+opts = _(xtics=5, ytics={0, 10, 30},
+         dest="heatmap_plot()_custom_tics.png")
+heatmap_plot(H, opts)
+
+opts = _(xtics="(0, 10, 20)", ytics=5, clevels=4,
+         dest="contour_plot()_custom_tics.png")
+contour_plot(H, opts)
+
 print "Finished all tests successfully."
 quit

@@ -86,8 +86,9 @@ function bundle default_opts (void)
     string ret.xlabel = ""
     string ret.ylabel = ""
     string ret.zlabel = ""
-    ret.xtics = ""
+    ret.xtics = ""  # custom tics: scalar (step), matrix (start, step, end) or string
     ret.ytics = ""
+    ret.ztics = ""  # pm3d plots only
     ret.printvals = -1
     ret.tics_out = FALSE
     string ret.obsaxis = ""
@@ -360,6 +361,9 @@ function string write_gnuplot_heatmap (const bundle self)
         strings Markers = get_panel_labels()
     endif
 
+    # Validate custom tics outside the outfile block, so that errors are shown
+    string custom_tics = get_custom_tics(self)
+
     outfile --tempfile=buffer_file
         print_enhanced(self.valfs)
         print_title(self.actual_title, self.titlefs)
@@ -395,9 +399,7 @@ function string write_gnuplot_heatmap (const bundle self)
                 print_ytics(Markers, nelem(Markers), self.ticfs)
             endif
         endif
-        # The original parameter "xtics" and "ytics" were never documented.
-        # I actually think the original code did never work
-        #print_custom_xtics_ytics
+        printf "%s", custom_tics  # user-supplied tics override automatic ones
 
         print_axis_label("x", self.xlabel, self.labelfs)
         print_axis_label("y", self.ylabel, self.labelfs)
@@ -434,6 +436,8 @@ function string write_gnuplot_contour (const bundle self)
     string buffer_file = ""
     set force_decpoint on
 
+    string custom_tics = get_custom_tics(self)
+
     outfile --tempfile=buffer_file
         print_enhanced(self.valfs)
         print_title(self.actual_title, self.titlefs)
@@ -458,6 +462,7 @@ function string write_gnuplot_contour (const bundle self)
                 print_xtics_rotation(self.nrows_mat)
             endif
         endif
+        printf "%s", custom_tics
 
         print_axis_label("x", self.xlabel, self.labelfs)
         print_axis_label("y", self.ylabel, self.labelfs)
@@ -524,6 +529,8 @@ function string write_gnuplot_pm3d (const bundle self, const matrix mat, bool is
     string buffer_file = ""
     set force_decpoint on
 
+    string custom_tics = get_custom_tics(self)
+
     outfile --tempfile=buffer_file
         # terminal & title
         print_enhanced(self.valfs)
@@ -561,6 +568,7 @@ function string write_gnuplot_pm3d (const bundle self, const matrix mat, bool is
         if exists(self.obsdate) && strlen(self.obsaxis) > 0
             print_datetics(self.obsdate, self.obsaxis, self)
         endif
+        printf "%s", custom_tics
 
         if is_grid
             # use same matrix output as heatmap
@@ -779,20 +787,57 @@ function void print_add_grid (bool do_contour)
 end function
 
 
-# Currently not needed
-/*
-function void print_custom_xtics_ytics (const string xtics, const string ytics)
-    # Print custom x and y tics for gnuplot
+function string get_custom_tics (const bundle self)
+    /* Return the gnuplot commands for the user-supplied tics of the x, y and
+       z axis (options "xtics", "ytics", "ztics"). The type of each option
+       determines its meaning:
+         scalar: step size                      -> set xtics 5
+         matrix: {start, step, end}             -> set xtics 0, 10, 30
+         string: gnuplot tics specification, passed on unchanged
+                                                -> set xtics (-2, 0, 2)
+       NA and the empty string mean automatic tics (nothing is returned).
+       The commands are returned (not printed), so that errors are raised
+       outside of an outfile block, where their message would be lost. */
 
-    if strlen(xtics) > 0
-        printf "set xtics %s\n", xtics
-    endif
+    string ret = ""
+    strings axes = defarray("x", "y", "z")
 
-    if strlen(ytics) > 0
-        printf "set ytics %s\n", ytics
-    endif
+    loop foreach i axes
+        string key = sprintf("%stics", axes[i])
+        if !inbundle(self, key)
+            continue
+        endif
+
+        string kind = typename(self[key])
+        string spec = ""
+
+        if kind == "scalar"
+            scalar incr = self[key]
+            if ok(incr)
+                errorif(incr <= 0, sprintf("%s: the step size must be positive", key))
+                spec = sprintf("%g", incr)
+            endif
+        elif kind == "matrix"
+            matrix m = self[key]
+            errorif(rows(m) * cols(m) != 3 || sumall(ok(m)) != 3,
+                    sprintf("%s: a matrix must hold the three finite values {start, step, end}", key))
+            errorif(m[2] <= 0 || m[3] <= m[1],
+                    sprintf("%s: {start, step, end} requires step > 0 and end > start", key))
+            spec = sprintf("%g, %g, %g", m[1], m[2], m[3])
+        elif kind == "string"
+            string txt = self[key]
+            spec = strstrip(txt)
+        else
+            errorif(TRUE, sprintf("%s: expected a scalar (step), a matrix {start, step, end} or a string, but got a %s", key, kind))
+        endif
+
+        if strlen(spec) > 0
+            ret ~= sprintf("set %stics %s\n", axes[i], spec)
+        endif
+    endloop
+
+    return ret
 end function
-*/
 
 function void print_autoscale_fix (void)
     /* Print the gnuplot command to set autoscale fix */
@@ -1041,6 +1086,10 @@ function void heatmap_plot (const numeric Input, bundle opts[null])
             mat = mshape({Input}, num_periods, n_units)
         endif
 
+        # FIXME: This fails for panel if date is sub-sampled!!
+        /* This command won't work with the current periodicity
+        *** error in function heatmap_plot, line 33
+        > matrix self.obsdate = $datatype == 2 ? {$obsdate} : values($obsdate) */
         matrix self.obsdate = $datatype == 2 ? {$obsdate} : values($obsdate)
         mat = transp(mat)  # rows: cross-sectional unit, cols: time period
     endif
@@ -1159,8 +1208,9 @@ function void heatmap_func (string func,
         x += dx
     endloop
 
-    self.xtics = tics(x0, x1, res)
-    self.ytics = tics(y0, y1, res)
+    # Not used for plotting; keep distinct from the user options "xtics"/"ytics"
+    self.func_xtics = tics(x0, x1, res)
+    self.func_ytics = tics(y0, y1, res)
     if !inbundle(self, "title")
         self.title = func ~ "(x,y)"
     endif
